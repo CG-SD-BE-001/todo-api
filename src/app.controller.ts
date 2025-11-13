@@ -9,4 +9,10 @@ export class AppController {
   getHello(): any {
     return this.appService.getHello();
   }
+
+  @Get('ping')
+ping() {
+  return { message: 'pong' };
+}
+
 }
