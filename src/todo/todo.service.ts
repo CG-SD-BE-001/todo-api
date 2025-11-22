@@ -1,49 +1,34 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { Todo, TodoDocument } from './schemas/todo.schema';
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class TodoService {
-  constructor(@InjectModel(Todo.name) private todoModel: Model<TodoDocument>) {}
+  constructor(private prisma: PrismaService) {}
 
-  // ✅ Create a new todo
-  async create(todo: Partial<Todo>): Promise<Todo> {
-    const newTodo = new this.todoModel(todo);
-    return newTodo.save();
+  create(data: { title: string; completed?: boolean }) {
+    return this.prisma.todo.create({ data });
   }
 
-  // ✅ Get all todos
-  async findAll(): Promise<Todo[]> {
-    return this.todoModel.find().exec();
+  findAll() {
+    return this.prisma.todo.findMany();
   }
 
-  // ✅ Get one todo by ID
-  async findOne(id: string): Promise<Todo> {
-    const todo = await this.todoModel.findById(id).exec();
-    if (!todo) {
-      throw new NotFoundException(`Todo not found with ID ${id}`);
-    }
-    return todo;
-  }
-
-  // ✅ Update todo by ID
-  async update(id: string, updateData: Partial<Todo>): Promise<Todo> {
-    const updated = await this.todoModel.findByIdAndUpdate(id, updateData, {
-      new: true,
+  findOne(id: number) {
+    return this.prisma.todo.findUnique({
+      where: { id },
     });
-    if (!updated) {
-      throw new NotFoundException(`Todo not found with ID ${id}`);
-    }
-    return updated;
   }
 
-  // ✅ Delete todo by ID
-  async delete(id: string): Promise<{ message: string }> {
-    const deleted = await this.todoModel.findByIdAndDelete(id);
-    if (!deleted) {
-      throw new NotFoundException(`Todo not found with ID ${id}`);
-    }
-    return { message: 'Todo deleted successfully' };
+  update(id: number, data: { title?: string; completed?: boolean }) {
+    return this.prisma.todo.update({
+      where: { id },
+      data,
+    });
+  }
+
+  delete(id: number) {
+    return this.prisma.todo.delete({
+      where: { id },
+    });
   }
 }

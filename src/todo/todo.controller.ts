@@ -1,44 +1,37 @@
 import { Controller, Get, Post, Body, Param, Delete, Put, Patch } from '@nestjs/common';
 import { TodoService } from './todo.service';
-import { Todo } from './schemas/todo.schema';
 
 @Controller('todos')
 export class TodoController {
   constructor(private readonly todoService: TodoService) {}
 
-  // ✅ Create new Todo
   @Post()
-  create(@Body() todo: Partial<Todo>) {
-    return this.todoService.create(todo);
+  create(@Body() body: { title: string; completed?: boolean }) {
+    return this.todoService.create(body);
   }
 
-  // ✅ Get all Todos
   @Get()
   findAll() {
     return this.todoService.findAll();
   }
 
-  // ✅ Get single Todo by ID
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.todoService.findOne(id);
+    return this.todoService.findOne(Number(id));
   }
 
-  // ✅ Full update (replace multiple fields)
   @Put(':id')
-  update(@Param('id') id: string, @Body() updateData: Partial<Todo>) {
-    return this.todoService.update(id, updateData);
+  update(@Param('id') id: string, @Body() body: any) {
+    return this.todoService.update(Number(id), body);
   }
 
-  // ✅ Partial update (e.g., mark completed)
   @Patch(':id')
-  patch(@Param('id') id: string, @Body() partialData: Partial<Todo>) {
-    return this.todoService.update(id, partialData);
+  patch(@Param('id') id: string, @Body() body: any) {
+    return this.todoService.update(Number(id), body);
   }
 
-  // ✅ Delete Todo by ID
   @Delete(':id')
   delete(@Param('id') id: string) {
-    return this.todoService.delete(id);
+    return this.todoService.delete(Number(id));
   }
 }
